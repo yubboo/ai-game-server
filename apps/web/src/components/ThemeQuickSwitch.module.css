@@ -1,0 +1,65 @@
+/* 移植自 E:\lfaa ThemeModeQuickSwitch：60x30 紧凑三档滑块 + 严格同心圆角 */
+.switch {
+  --sw-width: 60px;
+  --sw-height: 28px;
+  --sw-pad: 3px;
+  --sw-thumb: calc(var(--sw-height) - var(--sw-pad) * 2);
+  --sw-thumb-radius: calc(var(--sw-thumb) * 0.32);
+  --sw-radius: calc(var(--sw-thumb-radius) + var(--sw-pad));
+  --sw-travel: calc((var(--sw-width) - var(--sw-pad) * 2 - var(--sw-thumb)) / 2);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  flex: 0 0 auto;
+  width: var(--sw-width);
+  height: var(--sw-height);
+}
+
+.track {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--sw-radius);
+  border: 1px solid var(--cc-border);
+  background: var(--cc-surface-1);
+}
+
+.thumb {
+  position: absolute;
+  top: var(--sw-pad);
+  left: var(--sw-pad);
+  width: var(--sw-thumb);
+  height: var(--sw-thumb);
+  border-radius: var(--sw-thumb-radius);
+  background: var(--cc-action-bg);
+  color: var(--cc-action-ink);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--cc-shadow-sm);
+  transition: transform 240ms var(--cc-ease-emphasized);
+  pointer-events: none;
+}
+
+.switch[data-stop="1"] .thumb {
+  transform: translateX(var(--sw-travel));
+}
+
+.switch[data-stop="2"] .thumb {
+  transform: translateX(calc(var(--sw-travel) * 2));
+}
+
+.stop {
+  position: relative;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sw-radius);
+  background: transparent;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb {
+    transition: none;
+  }
+}

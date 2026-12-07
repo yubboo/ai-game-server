@@ -1,0 +1,202 @@
+.shell {
+  --rail-width: 52px;
+  --left-pane-track: var(--left-drag-width, var(--left-base-width, 232px));
+  --right-pane-track: var(--right-drag-width, var(--right-base-width, 268px));
+
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--rail-width) var(--left-pane-track) minmax(360px, 1fr) var(--right-pane-track);
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--cc-surface-1);
+  color: var(--cc-ink-1);
+  transition: grid-template-columns 260ms var(--cc-ease-emphasized);
+}
+
+.shell[data-left-open="false"] {
+  --left-pane-track: 0px;
+}
+
+.shell[data-right-open="false"] {
+  --right-pane-track: 0px;
+}
+
+.shell[data-resizing="true"] {
+  transition: none;
+}
+
+.shell[data-resizing="true"][data-resize-snap-anim="true"] {
+  transition: grid-template-columns 200ms var(--cc-ease-emphasized);
+}
+
+.shell[data-resizing="true"] > :not([data-resize-side]) {
+  pointer-events: none;
+}
+
+.railPane {
+  grid-column: 1;
+  grid-row: 1;
+  min-height: 0;
+}
+
+.leftPane {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  transition: opacity 140ms ease;
+}
+
+.centerPane {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.rightPane {
+  grid-column: 4;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  transition: opacity 140ms ease;
+}
+
+.shell[data-resizing-side="left"] > .leftPane,
+.shell[data-resizing-side="right"] > .rightPane {
+  opacity: calc(1 - var(--resize-tension, 0) * 0.55);
+}
+
+.shell[data-left-drag-collapsed="true"] > .leftPane,
+.shell[data-right-drag-collapsed="true"] > .rightPane {
+  opacity: 0;
+}
+
+.connectWrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--cc-surface-1);
+}
+
+.connectCard {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+  border-radius: var(--cc-radius-xl);
+  background: var(--cc-surface-3);
+  border: 1px solid var(--cc-border);
+  box-shadow: var(--cc-shadow-lg), var(--cc-inset-highlight);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.connectTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.connectDesc {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--cc-ink-2);
+}
+
+.connectForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.connectInput {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--cc-radius-sm);
+  border: 1px solid var(--cc-border);
+  background: var(--cc-surface-2);
+  color: var(--cc-ink-1);
+  font-size: 12.5px;
+}
+
+.connectBtn {
+  height: 38px;
+  border-radius: var(--cc-radius-sm);
+  border: none;
+  background: var(--cc-action-bg);
+  color: var(--cc-action-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.connectBtn:hover {
+  background: var(--cc-action-bg-hover);
+}
+
+.toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 50;
+  max-width: 380px;
+  padding: 10px 14px;
+  border-radius: var(--cc-radius-md);
+  border: 1px solid var(--cc-border-strong);
+  background: var(--cc-surface-3);
+  color: var(--cc-ink-1);
+  box-shadow: var(--cc-shadow-lg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+}
+
+.toastError {
+  border-color: var(--cc-danger-border);
+  color: var(--cc-danger);
+}
+
+.toastClose {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0.75;
+}
+
+@media (max-width: 1024px) {
+  .shell {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    transition: none;
+  }
+
+  .shell[data-left-open="false"] > .leftPane,
+  .shell[data-right-open="false"] > .rightPane {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell,
+  .leftPane,
+  .rightPane {
+    transition: none;
+  }
+}

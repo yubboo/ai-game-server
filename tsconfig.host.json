@@ -2,7 +2,10 @@
   "files": [],
   "references": [
     { "path": "./vendor/loader" },
+    { "path": "./packages/core/contracts" },
     { "path": "./packages/core/sandbox" },
+    { "path": "./packages/core/control-store" },
+    { "path": "./packages/game/minecraft" },
     { "path": "./packages/bundle/local-web" },
     { "path": "./packages/host/web-server" }
   ]

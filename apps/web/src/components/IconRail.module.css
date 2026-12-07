@@ -1,0 +1,295 @@
+.rail {
+  position: relative;
+  width: 52px;
+  height: 100%;
+  background: var(--cc-surface-2);
+  border-right: 1px solid var(--cc-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.brand {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--cc-radius-sm);
+  background: var(--cc-action-bg);
+  color: var(--cc-action-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.navBtn {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--cc-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--cc-ink-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.navBtn:hover {
+  background: var(--cc-surface-hover);
+  color: var(--cc-ink-1);
+}
+
+.navBtn:active {
+  transform: scale(0.95);
+}
+
+.navBtnActive {
+  background: var(--cc-rail-active-bg);
+  box-shadow: var(--cc-rail-active-shadow);
+  color: var(--cc-ink-1);
+}
+
+.badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: var(--cc-radius-pill);
+  background: var(--cc-warn);
+  color: var(--cc-surface-0);
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatarBtn {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--cc-radius-pill);
+  border: 1px solid var(--cc-border-strong);
+  background: var(--cc-surface-3);
+  color: var(--cc-ink-1);
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.avatarBtn:hover {
+  background: var(--cc-surface-4);
+}
+
+.onlineDot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--cc-radius-pill);
+  border: 2px solid var(--cc-surface-2);
+  background: var(--cc-ink-3);
+}
+
+.onlineDotReady {
+  background: var(--cc-ok);
+}
+
+/* 遵循 E:\lfaa 悬浮卡片规范：透明遮罩吃掉外部点击，卡片贴栏展开、实底、同心圆角、容器查询降级 */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 199;
+}
+
+.popover {
+  container-type: inline-size;
+  position: fixed;
+  z-index: 200;
+  padding: var(--popover-padding);
+  border-radius: var(--popover-radius);
+  background: var(--cc-surface-3);
+  border: 1px solid var(--cc-border-strong);
+  box-shadow: var(--cc-shadow-lg), var(--cc-inset-highlight);
+  display: flex;
+  flex-direction: column;
+  transform-origin: bottom left;
+  animation: ccPopoverIn var(--cc-dur-base) var(--cc-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popover {
+    animation: none;
+  }
+}
+
+.popHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px 6px;
+}
+
+.popTitleBlock {
+  min-width: 0;
+  flex: 1;
+}
+
+.popTitle {
+  font-size: var(--popover-title-font);
+  font-weight: 600;
+  color: var(--cc-ink-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.popSub {
+  font-size: var(--popover-subtitle-font);
+  color: var(--cc-ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.divider {
+  height: 1px;
+  margin: 0.14rem 0.3rem;
+  background: var(--cc-border);
+}
+
+.sectionLabel {
+  padding: 4px 6px 2px;
+  font-size: var(--popover-subtitle-font);
+  font-weight: 600;
+  color: var(--cc-ink-3);
+  white-space: nowrap;
+}
+
+.menuRow {
+  width: 100%;
+  height: var(--popover-row-height);
+  padding: 0 7px;
+  border: none;
+  border-radius: calc(var(--popover-radius) - var(--popover-padding));
+  background: transparent;
+  color: var(--cc-ink-1);
+  font-size: var(--popover-row-font);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.menuRow:hover {
+  background: var(--cc-surface-hover);
+}
+
+.menuRowMain {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.menuRowText {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menuRowMeta {
+  font-size: var(--popover-subtitle-font);
+  color: var(--cc-ink-3);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.kbdBadge {
+  padding: 1px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--cc-border);
+  background: var(--cc-surface-2);
+  font-size: 10.5px;
+  color: var(--cc-ink-3);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.menuRowDanger {
+  color: var(--cc-danger);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--cc-radius-pill);
+  background: var(--cc-ink-3);
+  flex-shrink: 0;
+}
+
+.dotOnline {
+  background: var(--cc-ok);
+}
+
+.emptyRow {
+  height: var(--popover-row-height);
+  padding: 0 7px;
+  display: flex;
+  align-items: center;
+  font-size: var(--popover-row-font);
+  color: var(--cc-ink-3);
+}
+
+/* 容器查询窄宽度降级（对齐 E:\lfaa floating-cards.md §4） */
+@container (max-width: 190px) {
+  .popHead {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .menuRowMeta {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .rail {
+    width: 100%;
+    height: 50px;
+    flex-direction: row;
+    padding: 0 12px;
+    border-right: none;
+    border-bottom: 1px solid var(--cc-border);
+  }
+
+  .group {
+    flex-direction: row;
+  }
+
+  .brand {
+    margin-bottom: 0;
+    margin-right: 4px;
+  }
+}

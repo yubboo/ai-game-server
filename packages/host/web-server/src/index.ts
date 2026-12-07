@@ -6,12 +6,14 @@
  */
 
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { Context, type Fiber, type Plugin } from "@deepseek-ai/cordis";
 import localWebBundle from "@ai-game-server/bundle-local-web";
+import { handleControlApi } from "./api-router.js";
 
 /**
  * Web 宿主启动配置项。
@@ -163,6 +165,7 @@ export async function startWeb(options: StartWebOptions = {}): Promise<RunningWe
   const requestedPort = options.port ?? 24444;
   const dataRoot = path.resolve(options.dataRoot ?? path.join(process.cwd(), "data"));
   const webDistDir = options.webDistDir ? path.resolve(options.webDistDir) : "";
+  const apiToken = options.mcpToken?.trim() || process.env.AGS_API_TOKEN?.trim() || randomBytes(24).toString("hex");
   const startedAt = Date.now();
 
   // 装配 Cordis 宿主上下文与 local-web Bundle。
@@ -205,6 +208,16 @@ export async function startWeb(options: StartWebOptions = {}): Promise<RunningWe
         });
         return;
       }
+
+      const addr = server.address();
+      const activePort = typeof addr === "object" && addr ? addr.port : requestedPort;
+      const handled = await handleControlApi(req, res, reqUrl, {
+        ctx,
+        host,
+        port: activePort,
+        apiToken,
+      });
+      if (handled) return;
 
       if (webDistDir) {
         const served = await serveStaticWeb(ctx, webDistDir, pathname, res);

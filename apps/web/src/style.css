@@ -1,0 +1,257 @@
+/* 移植自 E:\lfaa 的中性黑白灰语义令牌：支持 light / dark / system（通过 data-resolved-theme 生效） */
+:root,
+html[data-resolved-theme="light"] {
+  color-scheme: light;
+
+  --cc-surface-0: #ffffff;
+  --cc-surface-1: #ffffff;
+  --cc-surface-2: #f7f7f8;
+  --cc-surface-3: #ffffff;
+  --cc-surface-4: #f2f2f4;
+  --cc-surface-hover: rgba(15, 23, 28, 0.05);
+
+  --cc-ink-1: #171717;
+  --cc-ink-2: #45494e;
+  --cc-ink-3: #6d7278;
+
+  --cc-border-subtle: rgba(15, 23, 28, 0.055);
+  --cc-border: rgba(15, 23, 28, 0.09);
+  --cc-border-strong: rgba(15, 23, 28, 0.18);
+  --cc-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  --cc-action-bg: #171717;
+  --cc-action-bg-hover: #2e2e30;
+  --cc-action-ink: #ffffff;
+
+  --cc-active-bg: rgba(15, 23, 28, 0.06);
+  --cc-active-border: rgba(15, 23, 28, 0.16);
+  --cc-rail-active-bg: rgba(255, 255, 255, 0.96);
+  --cc-rail-active-shadow: 0 1px 3px rgba(15, 23, 28, 0.08), inset 0 0 0 1px rgba(15, 23, 28, 0.06);
+  --cc-focus-ring: rgba(23, 23, 23, 0.35);
+
+  --cc-ok: #15803d;
+  --cc-ok-bg: rgba(22, 163, 74, 0.1);
+  --cc-ok-border: rgba(22, 163, 74, 0.24);
+  --cc-warn: #b45309;
+  --cc-warn-bg: rgba(180, 83, 9, 0.1);
+  --cc-warn-border: rgba(180, 83, 9, 0.24);
+  --cc-danger: #b3261e;
+  --cc-danger-bg: rgba(179, 38, 30, 0.09);
+  --cc-danger-border: rgba(179, 38, 30, 0.24);
+
+  --cc-term-bg: #f6f7f9;
+  --cc-term-ink: #171717;
+  --cc-term-muted: #6d7278;
+
+  --cc-shadow-sm: 0 1px 2px rgba(15, 23, 28, 0.05);
+  --cc-shadow-md: 0 8px 24px rgba(15, 23, 28, 0.06), 0 1px 2px rgba(15, 23, 28, 0.04);
+  --cc-shadow-lg: 0 20px 48px rgba(15, 23, 28, 0.12), 0 4px 12px rgba(15, 23, 28, 0.06);
+  --cc-backdrop: rgba(15, 23, 28, 0.38);
+
+  --cc-radius-sm: 8px;
+  --cc-radius-md: 11px;
+  --cc-radius-lg: 14px;
+  --cc-radius-xl: 18px;
+  --cc-radius-pill: 999px;
+  --popover-padding: 0.45rem;
+  --popover-radius: 1rem;
+  --popover-row-height: 1.9rem;
+  --popover-row-font: 0.8rem;
+  --popover-title-font: 0.82rem;
+  --popover-subtitle-font: 0.68rem;
+  --cc-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --cc-ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+  --cc-dur-fast: 140ms;
+  --cc-dur-base: 240ms;
+  --cc-dur-slow: 340ms;
+  --cc-sheen: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.32) 50%, transparent 78%);
+  --cc-font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --cc-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html[data-resolved-theme="dark"] {
+  color-scheme: dark;
+
+  --cc-surface-0: #111112;
+  --cc-surface-1: #181818;
+  --cc-surface-2: #1c1d1e;
+  --cc-surface-3: #222324;
+  --cc-surface-4: #2a2b2d;
+  --cc-surface-hover: rgba(255, 255, 255, 0.07);
+
+  --cc-ink-1: #f3f3f3;
+  --cc-ink-2: #c2c4c7;
+  --cc-ink-3: #8c8f94;
+
+  --cc-border-subtle: rgba(255, 255, 255, 0.06);
+  --cc-border: rgba(255, 255, 255, 0.09);
+  --cc-border-strong: rgba(255, 255, 255, 0.2);
+  --cc-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  --cc-action-bg: #f3f3f3;
+  --cc-action-bg-hover: #ffffff;
+  --cc-action-ink: #141414;
+
+  --cc-active-bg: rgba(255, 255, 255, 0.09);
+  --cc-active-border: rgba(255, 255, 255, 0.18);
+  --cc-rail-active-bg: rgba(255, 255, 255, 0.11);
+  --cc-rail-active-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --cc-focus-ring: rgba(243, 243, 243, 0.42);
+
+  --cc-ok: #4ade80;
+  --cc-ok-bg: rgba(74, 222, 128, 0.11);
+  --cc-ok-border: rgba(74, 222, 128, 0.26);
+  --cc-warn: #fbbf24;
+  --cc-warn-bg: rgba(251, 191, 36, 0.11);
+  --cc-warn-border: rgba(251, 191, 36, 0.28);
+  --cc-danger: #f87171;
+  --cc-danger-bg: rgba(248, 113, 113, 0.11);
+  --cc-danger-border: rgba(248, 113, 113, 0.28);
+
+  --cc-term-bg: #121314;
+  --cc-term-ink: #e4e4e7;
+  --cc-term-muted: #8c8f94;
+
+  --cc-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --cc-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --cc-shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.4);
+  --cc-backdrop: rgba(0, 0, 0, 0.58);
+  --cc-sheen: linear-gradient(110deg, transparent 22%, rgba(0, 0, 0, 0.14) 50%, transparent 78%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--cc-font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  background: var(--cc-surface-1);
+  color: var(--cc-ink-1);
+  caret-color: var(--cc-ink-1);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--cc-dur-base) var(--cc-ease-out), color var(--cc-dur-base) var(--cc-ease-out);
+}
+
+::selection {
+  background: var(--cc-action-bg);
+  color: var(--cc-action-ink);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--cc-focus-ring);
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: var(--cc-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--cc-border-strong);
+  border-radius: var(--cc-radius-pill);
+}
+
+@keyframes pulseLive {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(0.84);
+  }
+}
+
+.pulse-live {
+  animation: pulseLive 2.2s ease-in-out infinite;
+}
+
+@keyframes ccFadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ccPopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ccDialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ccBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ccSheenSweep {
+  from {
+    transform: translateX(-140%);
+  }
+  to {
+    transform: translateX(160%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-live {
+    animation: none;
+  }
+}

@@ -13,7 +13,9 @@
     }
   },
   "dependencies": {
-    "@ai-game-server/core-sandbox": "workspace:*"
+    "@ai-game-server/core-control-store": "workspace:*",
+    "@ai-game-server/core-sandbox": "workspace:*",
+    "@ai-game-server/game-minecraft": "workspace:*"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.1.0"

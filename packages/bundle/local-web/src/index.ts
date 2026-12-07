@@ -5,8 +5,11 @@
  * 运行环境：Host / Node.js 22+。
  */
 
+import path from "node:path";
 import { type Context, type Plugin } from "@deepseek-ai/cordis";
-import SandboxService from "@ai-game-server/core-sandbox";
+import controlStorePlugin from "@ai-game-server/core-control-store";
+import sandboxPlugin from "@ai-game-server/core-sandbox";
+import minecraftPlugin from "@ai-game-server/game-minecraft";
 
 /**
  * local-web 装配配置：声明数据持久化根目录等运行期基础参数。
@@ -19,15 +22,17 @@ export interface LocalWebBundleConfig {
 /**
  * local-web Cordis 装配插件本体。
  * 实现逻辑：
- * 1. 按依赖层级依次挂载核心底座插件（当前已接入 core-sandbox）；
- * 2. 后续 Phase 1 增量接入 instance、java-manager、minecraft、snapshot、gateway、web-server；
- * 3. 所有子插件随当前 Context 生命周期自动卸载，不在本文件手写分散清理逻辑。
+ * 1. 按依赖层级依次挂载安全底座（core-sandbox）、控制状态存储（core-control-store）与 Minecraft 游戏包（game-minecraft）；
+ * 2. 所有子插件随当前 Context 生命周期自动卸载并优雅关闭运行中的游戏服进程。
  */
 const localWebBundle: Plugin.Object<LocalWebBundleConfig> = {
   name: "bundle-local-web",
-  apply(ctx: Context, _config: LocalWebBundleConfig) {
-    // 挂载第一层安全底座：跨平台路径沙箱服务（ctx.sandbox）。
-    ctx.plugin(SandboxService);
+  apply(ctx: Context, config: LocalWebBundleConfig) {
+    ctx.plugin(sandboxPlugin);
+    ctx.plugin(controlStorePlugin);
+    ctx.plugin(minecraftPlugin, {
+      instancesRoot: path.join(config.dataRoot, "instances"),
+    });
   },
 };
 

@@ -4,3 +4,7 @@
 - insert:
     - id: core-sandbox
       name: '@ai-game-server/core-sandbox'
+    - id: core-control-store
+      name: '@ai-game-server/core-control-store'
+    - id: game-minecraft
+      name: '@ai-game-server/game-minecraft'

@@ -7,7 +7,10 @@
   },
   "include": ["src"],
   "references": [
+    { "path": "../../core/contracts" },
+    { "path": "../../core/control-store" },
     { "path": "../../core/sandbox" },
+    { "path": "../../game/minecraft" },
     { "path": "../../bundle/local-web" }
   ]
 }
