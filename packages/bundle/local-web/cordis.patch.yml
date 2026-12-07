@@ -1,0 +1,6 @@
+# Declarative Cordis plugin overlay for the local-web profile.
+# 用于本地 Windows / Linux 家用机与开发态 Web 面板的声明式插件装配清单。
+
+- insert:
+    - id: core-sandbox
+      name: '@ai-game-server/core-sandbox'

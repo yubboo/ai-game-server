@@ -92,8 +92,22 @@ async function collectFiles(dirPath) {
   return results;
 }
 
+// DSH 标配双语文档三件套：每个分组目录与每个包目录都必须齐全。
+const README_TRIO = ["README.md", "README.zh.md", "README.i18n.yaml"];
+
 /**
- * 校验 packages/<group>/<package> 多包结构、命名作用域、Cordis 默认导出与边界依赖。
+ * 校验指定目录是否齐全 DSH 双语文档三件套（README.md / README.zh.md / README.i18n.yaml）。
+ */
+async function checkReadmeTrio(dirPath, relLabel, errors) {
+  for (const fileName of README_TRIO) {
+    if (!(await pathExists(path.join(dirPath, fileName)))) {
+      errors.push(`[readme-trio] 缺少双语文档三件套文件 ${fileName}：${relLabel}`);
+    }
+  }
+}
+
+/**
+ * 校验 packages/<group>/<package> 多包结构、DSH 标配文件、Cordis 默认导出与边界依赖。
  */
 async function checkPackages(errors) {
   const packagesRoot = path.join(REPO_ROOT, "packages");
@@ -114,6 +128,8 @@ async function checkPackages(errors) {
     }
 
     const groupDir = path.join(packagesRoot, groupName);
+    await checkReadmeTrio(groupDir, `packages/${groupName}`, errors);
+
     const pkgEntries = await fs.readdir(groupDir, { withFileTypes: true });
     for (const pkgEntry of pkgEntries) {
       if (!pkgEntry.isDirectory()) continue;
@@ -122,10 +138,32 @@ async function checkPackages(errors) {
       const pkgRel = `packages/${groupName}/${pkgEntry.name}`;
       const pkgJsonPath = path.join(pkgDir, "package.json");
 
-      // 每个二级子目录都必须是完整的 npm 包，具备有效的 package.json。
+      // 每个二级子目录都必须是完整的 npm 包，具备有效的 package.json 与双语三件套。
       if (!(await pathExists(pkgJsonPath))) {
         errors.push(`[package-manifest] 缺少 package.json：${pkgRel}`);
         continue;
+      }
+
+      await checkReadmeTrio(pkgDir, pkgRel, errors);
+
+      // 校验 bundle 装配包必须具备 DSH 风格的 cordis.patch.yml 声明式装配清单。
+      if (groupName === "bundle" && !(await pathExists(path.join(pkgDir, "cordis.patch.yml")))) {
+        errors.push(`[bundle-patch] packages/bundle/* 缺少 cordis.patch.yml：${pkgRel}`);
+      }
+
+      // 校验 client 界面包具备 DSH 标配结构（locale/、src/client/、双 tsconfig、tsdown.config.ts）。
+      if (groupName === "client") {
+        for (const reqItem of [
+          "locale",
+          "src/client",
+          "tsconfig.host.json",
+          "tsconfig.client.json",
+          "tsdown.config.ts",
+        ]) {
+          if (!(await pathExists(path.join(pkgDir, reqItem)))) {
+            errors.push(`[client-structure] 界面包缺少 DSH 标配项 ${reqItem}：${pkgRel}`);
+          }
+        }
       }
 
       const rawJson = await fs.readFile(pkgJsonPath, "utf8");

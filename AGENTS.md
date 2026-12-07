@@ -28,12 +28,13 @@
 ## 4. 多包分组、命名与中文注释红线（摘要）
 
 *   **多包结构**：仓库根目录只保留工程顶层目录（`apps/`、`packages/`、`vendor/`、`docs/`、`scripts/`、`.agents/`）；pnpm workspace 包含 `apps/*`、`packages/*/*`、`vendor/*`。禁止在 `packages/` 根目录建散包，所有包必须落入已登记分组（`core` / `runtime` / `ops` / `game` / `api` / `host` / `bundle` / `ui` / `client`）。
-*   **插件默认导出**：每个 Cordis 插件包 `src/index.ts` 必须 `export default xxxPlugin`，显式声明 `name`、`inject` 与生命周期卸载清理。
-*   **界面与能力分家**：功能 Web UI 放 `packages/client/ui-<功能>/`，共享基础 UI 放 `packages/ui/*`；能力包只放 `src/` 与 `contract/`，严禁混入 React/DOM/CSS。
-*   **`-`、`_`、`.` 三种符号分工**：
-    - `-`：人可读功能词（包/目录 `kebab-case`，React 组件大驼峰如 `Server-Console.tsx`，手写服务如 `instance-service.ts`）；
+*   **插件默认导出与双语文档三件套**：每个 Cordis 插件包 `src/index.ts` 必须 `export default xxxPlugin`，显式声明 `name`、`inject` 与卸载清理；**每个包分组与每个包都必须配备 DSH 标准的双语文档三件套（`README.md`、`README.zh.md`、`README.i18n.yaml`）**；`packages/bundle/*` 配备 `cordis.patch.yml` 声明式装配清单。
+*   **界面与能力分家（对齐 DSH `packages/client/ui-*`）**：功能 Web UI 放 `packages/client/ui-<功能>/`，包内采用 DSH 标配：`locale/`、`src/index.ts`（Host 配置入口）、`src/css-modules.d.ts`、`src/client/`（`index.ts`、`apply.ts`、`locale.ts`、`stores.ts` 及功能组件目录）、`tsconfig.json` + `tsconfig.host.json` + `tsconfig.client.json` + `tsdown.config.ts`。能力包只放 `src/` 与 `contract/`，严禁混入 React/DOM/CSS。
+*   **`-`、`_`、`.` 与组件命名分工（对齐 DSH）**：
+    - `PascalCase`：React 组件及配套样式模块（如 `ServerConsole.tsx`、`ServerConsole.module.css`）；
+    - `-`：包名、目录名与纯 TS 逻辑模块（如 `ui-console/`、`instance-service.ts`、`log-stream.ts`、`cordis.patch.yml`）；
     - `_`：结构化测试夹具、素材、原生桥接、外部协议字段（如 `crash_oom.fixture.log`、`session_id`）；
-    - `.`：文件角色、语言与扩展名（如 `Server-Console.module.css`、`instance-service.test.ts`、`README.zh.md`）。
+    - `.`：文件角色、语言与扩展名（如 `ServerConsole.module.css`、`instance-service.test.ts`、`README.zh.md`、`README.i18n.yaml`、`tsconfig.client.json`）。
 *   **模块级详细中文注释（强制）**：每个源码文件须有简洁中文文件头；**在每个功能模块、核心逻辑段与关键分支处必须编写清晰的中文注释，说明“这块是什么功能、写了什么、怎么实现的”**（既给后续 Agent 看，也给人看；不写 `i++ // i加1` 这种无信息量的逐行翻译）。
 
 ## 5. 细化规范索引（`docs/standards/`）

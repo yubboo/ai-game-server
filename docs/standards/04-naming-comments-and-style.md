@@ -1,24 +1,24 @@
 ---
-description: - _ . 三种符号命名规范、模块级详细中文注释规范、小文件与留白约定
+description: DSH 对齐的命名规范（PascalCase / - / _ / .）、模块级详细中文注释规范、小文件与留白约定
 ---
 
 # 规则 04：命名符号、中文注释与代码可读性规范
 
-## 1. `-`、`_`、`.` 三种符号分工（强制）
-按文件类别和语义角色选择符号，禁止混用：
-*   **`-`（连字符，分隔人可读的功能词）**：
-    - 包名与目录名统一小写 `kebab-case`：如 `native-process/`、`ui-console/`、`game-packs/`；
-    - React 组件文件采用首字母大写的短横线命名：如 `Server-Console.tsx`、`Snapshot-List.tsx`；
-    - 手写服务、模块与脚本使用小写短横线：如 `instance-service.ts`、`check-architecture.mjs`。
-*   **`_`（下划线，用于数据夹具、素材、原生桥接与外部协议字段）**：
+## 1. `PascalCase` 与 `-`、`_`、`.` 符号分工（对齐 DSH，强制）
+按文件类别和语义角色选择命名风格，禁止混用：
+*   **`PascalCase`（大驼峰，React 组件与配套 CSS Modules）**：
+    - 对齐 `deepseek-harness` 约定：组件与样式模块同基础名成对出现，如 `ServerConsole.tsx` + `ServerConsole.module.css`、`InstanceCard.tsx` + `InstanceCard.module.css`、`SnapshotDrawer.tsx` + `SnapshotDrawer.module.css`。
+*   **`-`（连字符 `kebab-case`，包名、目录与纯 TS 逻辑模块）**：
+    - 包名与目录名统一小写 `kebab-case`：如 `native-process/`、`ui-console/`、`local-web/`；
+    - 手写服务、状态存储、工具函数、脚本：如 `instance-service.ts`、`log-stream.ts`、`presentation-policy.ts`、`check-workspace.mjs`。
+*   **`_`（下划线，测试夹具、静态素材、原生桥接与外部协议字段）**：
     - 结构化测试夹具：`crash_oom.fixture.log`、`invalid_pack.fixture.json`；
     - 同类静态素材：`server_empty_state.svg`；
     - 原生/平台桥接文件与外部 API 既定字段（如 `server_id`、`max_memory_mb` 不得擅自改为驼峰）。
-    - 严禁把组件写成 `Server_Console.tsx`。
-*   **`.`（点号，表示文件角色、语言与扩展名）**：
-    - 同基础名成对出现：`Server-Console.tsx`、`Server-Console.module.css`、`Server-Console.test.tsx`；
-    - 声明/配置/文档角色：`css-modules.d.ts`、`README.zh.md`、`pack.schema.json`、`vite.config.ts`、`.env.example`。
-*   **基础名控制**：短、准确、有语义，普通手写文件基础名建议不超过 30 个字符、不超过 3 个语义词；禁止 `Helper.ts`、`Data.ts`、`Temp2.ts` 等含糊命名。React Hook 按社区约定使用 `useInstances.ts`。
+*   **`.`（点号，文件角色、语言与扩展名）**：
+    - 角色后缀：`.module.css`、`.test.ts`、`.test.tsx`、`.d.ts`、`.patch.yml`、`.config.ts`；
+    - 双语文档与多端配置：`README.md`、`README.zh.md`、`README.i18n.yaml`、`tsconfig.host.json`、`tsconfig.client.json`。
+*   **基础名控制**：短、准确、有语义，普通手写文件基础名建议不超过 30 个字符；禁止 `Helper.ts`、`Data.ts`、`Temp2.ts` 等含糊命名。React Hook 按社区约定使用 `useInstances.ts`。
 
 ## 2. 模块级详细中文注释规范（强制）
 注释同时服务于**后续接手的 AI Agent** 和 **人类开发者**：
