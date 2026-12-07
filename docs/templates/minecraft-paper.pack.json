@@ -1,0 +1,45 @@
+{
+  "id": "minecraft-paper",
+  "name": "Minecraft Java (Paper)",
+  "category": "minecraft",
+  "runtime": "java",
+  "platforms": ["win32", "linux"],
+  "defaultPort": 25565,
+  "protocol": "tcp",
+  "stopCommand": "stop",
+  "readyPattern": "Done \\([0-9.]+s\\)! For help, type \"help\"",
+  "configFiles": [
+    "server.properties",
+    "bukkit.yml",
+    "spigot.yml",
+    "config/paper-global.yml",
+    "config/paper-world-defaults.yml"
+  ],
+  "snapshotIncludes": [
+    "server.properties",
+    "bukkit.yml",
+    "spigot.yml",
+    "ops.json",
+    "whitelist.json",
+    "config/"
+  ],
+  "javaVersionRules": [
+    { "minMcVersion": "1.20.5", "javaMajor": 21 },
+    { "minMcVersion": "1.18", "javaMajor": 17 },
+    { "minMcVersion": "1.17", "javaMajor": 16 },
+    { "minMcVersion": "1.0", "javaMajor": 8 }
+  ],
+  "startup": {
+    "executable": "java",
+    "defaultMemoryMb": 2048,
+    "jvmFlags": [
+      "-XX:+UseG1GC",
+      "-XX:+ParallelRefProcEnabled",
+      "-XX:MaxGCPauseMillis=200",
+      "-XX:+UnlockExperimentalVMOptions",
+      "-XX:+DisableExplicitGC"
+    ],
+    "jarFile": "server.jar",
+    "args": ["nogui"]
+  }
+}

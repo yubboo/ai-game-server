@@ -1,0 +1,31 @@
+{
+  "name": "ai-game-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Cross-platform game server ops platform built on Cordis plugins with unified Web Panel and native MCP",
+  "packageManager": "pnpm@11.17.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "ags": "tsx apps/cli/src/bin.ts",
+    "check": "node scripts/check-workspace.mjs",
+    "build:host": "tsc -b tsconfig.host.json",
+    "build:web": "pnpm --filter @ai-game-server/app-web run build",
+    "build": "pnpm run build:host && pnpm run build:web",
+    "typecheck": "tsc -b tsconfig.host.json",
+    "test": "vitest run",
+    "probe:boot": "node --import tsx scripts/probe-boot.mjs",
+    "clean": "tsc -b tsconfig.host.json --clean"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "^4.1.0",
+    "@types/node": "^24.10.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4",
+    "zod": "^3.25.0"
+  }
+}

@@ -1,0 +1,8 @@
+packages:
+  - "apps/*"
+  - "packages/*/*"
+  - "vendor/*"
+
+allowBuilds:
+  # Vite / Vitest / tsx 底层依赖 esbuild 二进制，需要允许其 postinstall。
+  esbuild: true
