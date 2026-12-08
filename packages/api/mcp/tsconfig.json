@@ -1,0 +1,18 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib",
+    "types": ["node"]
+  },
+  "include": ["src"],
+  "references": [
+    { "path": "../../core/sandbox" },
+    { "path": "../../core/control-store" },
+    { "path": "../../runtime/java-manager" },
+    { "path": "../../ops/snapshot" },
+    { "path": "../../ops/log-analyzer" },
+    { "path": "../../ops/watchdog" },
+    { "path": "../../game/minecraft" }
+  ]
+}

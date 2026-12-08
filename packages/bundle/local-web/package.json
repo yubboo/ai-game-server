@@ -13,9 +13,14 @@
     }
   },
   "dependencies": {
+    "@ai-game-server/api-mcp": "workspace:*",
     "@ai-game-server/core-control-store": "workspace:*",
     "@ai-game-server/core-sandbox": "workspace:*",
-    "@ai-game-server/game-minecraft": "workspace:*"
+    "@ai-game-server/game-minecraft": "workspace:*",
+    "@ai-game-server/ops-log-analyzer": "workspace:*",
+    "@ai-game-server/ops-snapshot": "workspace:*",
+    "@ai-game-server/ops-watchdog": "workspace:*",
+    "@ai-game-server/runtime-java-manager": "workspace:*"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.1.0"

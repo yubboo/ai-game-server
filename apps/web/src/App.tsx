@@ -42,18 +42,68 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>("appearance");
 
-  const [leftOpen, setLeftOpen] = useState(() => readBoolPref("dsh-game-left-open", true));
-  const [rightOpen, setRightOpen] = useState(() => readBoolPref("dsh-game-right-open", true));
+  // 响应式断点状态：视口 <= 1024px 时左右栏切换为抽屉浮层，默认自动收起以免遮挡主内容。
+  const [isCompactViewport, setIsCompactViewport] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(max-width: 1024px)").matches : false,
+  );
+  const [leftOpen, setLeftOpen] = useState(() => {
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 1024px)").matches) {
+      return false;
+    }
+    return readBoolPref("dsh-game-left-open", true);
+  });
+  const [rightOpen, setRightOpen] = useState(() => {
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 1024px)").matches) {
+      return false;
+    }
+    return readBoolPref("dsh-game-right-open", true);
+  });
   const shellRef = useRef<HTMLDivElement>(null);
 
+  // 监听视口宽度跨越 1024px 断点：进入窄屏自动收起两侧抽屉，回到宽屏按用户偏好恢复。
   useEffect(() => {
+    const mql = window.matchMedia("(max-width: 1024px)");
+    const onChange = (event: MediaQueryListEvent) => {
+      setIsCompactViewport(event.matches);
+      if (event.matches) {
+        setLeftOpen(false);
+        setRightOpen(false);
+      } else {
+        setLeftOpen(readBoolPref("dsh-game-left-open", true));
+        setRightOpen(readBoolPref("dsh-game-right-open", true));
+      }
+    };
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+
+  // 仅在宽屏桌面端持久化侧栏开关偏好，避免窄屏临时收起覆盖桌面端记忆。
+  useEffect(() => {
+    if (isCompactViewport) return;
     try {
       localStorage.setItem("dsh-game-left-open", String(leftOpen));
       localStorage.setItem("dsh-game-right-open", String(rightOpen));
     } catch {
       // ignore
     }
-  }, [leftOpen, rightOpen]);
+  }, [leftOpen, rightOpen, isCompactViewport]);
+
+  // 窄屏下左右抽屉互斥展开，避免双抽屉在平板/手机上互相遮盖。
+  const toggleLeft = useCallback(() => {
+    setLeftOpen((prev) => {
+      const next = !prev;
+      if (next && isCompactViewport) setRightOpen(false);
+      return next;
+    });
+  }, [isCompactViewport]);
+
+  const toggleRight = useCallback(() => {
+    setRightOpen((prev) => {
+      const next = !prev;
+      if (next && isCompactViewport) setLeftOpen(false);
+      return next;
+    });
+  }, [isCompactViewport]);
 
   const handleCollapseSide = useCallback((side: ResizeSide) => {
     if (side === "left") setLeftOpen(false);
@@ -69,21 +119,26 @@ export function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isCompactViewport && (leftOpen || rightOpen)) {
+        setLeftOpen(false);
+        setRightOpen(false);
+        return;
+      }
       if (!(e.ctrlKey || e.metaKey)) return;
       if (e.key === ",") {
         e.preventDefault();
         setSettingsOpen((prev) => !prev);
       } else if (e.key.toLowerCase() === "b") {
         e.preventDefault();
-        setLeftOpen((prev) => !prev);
+        toggleLeft();
       } else if (e.key.toLowerCase() === "j") {
         e.preventDefault();
-        setRightOpen((prev) => !prev);
+        toggleRight();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [isCompactViewport, leftOpen, rightOpen, toggleLeft, toggleRight]);
 
   const [disconnectedManually, setDisconnectedManually] = useState(false);
 
@@ -459,12 +514,15 @@ export function App() {
           activeView={activeView}
           onSelectView={setActiveView}
           leftOpen={leftOpen}
-          onToggleLeft={() => setLeftOpen((prev) => !prev)}
+          onToggleLeft={toggleLeft}
           rightOpen={rightOpen}
-          onToggleRight={() => setRightOpen((prev) => !prev)}
+          onToggleRight={toggleRight}
           instances={instances}
           selectedInstanceId={selectedInstanceId}
-          onSelectInstance={setSelectedInstanceId}
+          onSelectInstance={(id) => {
+            setSelectedInstanceId(id);
+            if (isCompactViewport) setLeftOpen(false);
+          }}
           consoleLogLevel={consoleLogLevel}
           onChangeConsoleLogLevel={setConsoleLogLevel}
           approvalsSection={approvalsSection}
@@ -497,6 +555,17 @@ export function App() {
           dragState={dragState}
           onStartResize={startResize}
           onKeyDown={handleKeyDown}
+        />
+      )}
+
+      {isCompactViewport && (leftOpen || rightOpen) && (
+        <div
+          className={styles.drawerBackdrop}
+          aria-hidden="true"
+          onClick={() => {
+            setLeftOpen(false);
+            setRightOpen(false);
+          }}
         />
       )}
 

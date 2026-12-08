@@ -14,6 +14,8 @@
 .dialog {
   width: 100%;
   max-width: 540px;
+  max-height: 90dvh;
+  overflow-y: auto;
   border-radius: var(--cc-radius-xl);
   background: var(--cc-surface-3);
   border: 1px solid var(--cc-border-strong);

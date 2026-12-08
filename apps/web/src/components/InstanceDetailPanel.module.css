@@ -1,4 +1,5 @@
 .wrap {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -162,6 +163,12 @@
   align-items: center;
   gap: 4px;
   border-bottom: 1px solid var(--cc-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .tab {
@@ -300,7 +307,7 @@
   align-items: center;
   gap: 8px;
   flex: 1;
-  min-width: 220px;
+  min-width: min(100%, 200px);
 }
 
 .input {
@@ -372,8 +379,18 @@
   font-size: 11px;
 }
 
-@media (max-width: 900px) {
+@container (max-width: 680px) {
   .infoGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 400px) {
+  .infoGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .title {
+    font-size: 18px;
   }
 }

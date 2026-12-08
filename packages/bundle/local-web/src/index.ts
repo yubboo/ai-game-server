@@ -7,9 +7,14 @@
 
 import path from "node:path";
 import { type Context, type Plugin } from "@deepseek-ai/cordis";
+import mcpPlugin from "@ai-game-server/api-mcp";
 import controlStorePlugin from "@ai-game-server/core-control-store";
 import sandboxPlugin from "@ai-game-server/core-sandbox";
 import minecraftPlugin from "@ai-game-server/game-minecraft";
+import logAnalyzerPlugin from "@ai-game-server/ops-log-analyzer";
+import snapshotPlugin from "@ai-game-server/ops-snapshot";
+import watchdogPlugin from "@ai-game-server/ops-watchdog";
+import javaManagerPlugin from "@ai-game-server/runtime-java-manager";
 
 /**
  * local-web 装配配置：声明数据持久化根目录等运行期基础参数。
@@ -30,9 +35,14 @@ const localWebBundle: Plugin.Object<LocalWebBundleConfig> = {
   apply(ctx: Context, config: LocalWebBundleConfig) {
     ctx.plugin(sandboxPlugin);
     ctx.plugin(controlStorePlugin);
+    ctx.plugin(javaManagerPlugin, { dataRoot: config.dataRoot });
+    ctx.plugin(snapshotPlugin, { dataRoot: config.dataRoot });
+    ctx.plugin(logAnalyzerPlugin);
+    ctx.plugin(watchdogPlugin);
     ctx.plugin(minecraftPlugin, {
       instancesRoot: path.join(config.dataRoot, "instances"),
     });
+    ctx.plugin(mcpPlugin, { dataRoot: config.dataRoot });
   },
 };
 

@@ -173,9 +173,8 @@
 @media (max-width: 1024px) {
   .sidebar {
     width: 100%;
-    border-right: none;
-    border-bottom: 1px solid var(--cc-border);
-    max-height: 220px;
+    height: 100%;
+    min-width: 0;
   }
 }
 

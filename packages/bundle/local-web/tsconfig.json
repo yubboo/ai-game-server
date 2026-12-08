@@ -9,6 +9,11 @@
   "references": [
     { "path": "../../core/sandbox" },
     { "path": "../../core/control-store" },
-    { "path": "../../game/minecraft" }
+    { "path": "../../runtime/java-manager" },
+    { "path": "../../ops/snapshot" },
+    { "path": "../../ops/log-analyzer" },
+    { "path": "../../ops/watchdog" },
+    { "path": "../../game/minecraft" },
+    { "path": "../../api/mcp" }
   ]
 }

@@ -8,9 +8,14 @@
   "include": ["src"],
   "references": [
     { "path": "../../core/contracts" },
-    { "path": "../../core/control-store" },
     { "path": "../../core/sandbox" },
+    { "path": "../../core/control-store" },
+    { "path": "../../runtime/java-manager" },
+    { "path": "../../ops/snapshot" },
+    { "path": "../../ops/log-analyzer" },
+    { "path": "../../ops/watchdog" },
     { "path": "../../game/minecraft" },
+    { "path": "../../api/mcp" },
     { "path": "../../bundle/local-web" }
   ]
 }

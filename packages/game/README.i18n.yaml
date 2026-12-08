@@ -1,3 +1,4 @@
-source: README.md
-translations:
-  zh: README.zh.md
+# Bilingual-pair consistency record for packages/game/README.md
+/:
+  en: game-group-en-v1
+  zh: game-group-zh-v1

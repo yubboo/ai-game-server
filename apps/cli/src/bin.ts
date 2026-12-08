@@ -3,12 +3,13 @@
  * 职责：解析 `pnpm ags <subcommand>` 参数并分发给对应宿主包；严禁在 apps/ 编写业务路由。
  * 支持命令：
  *   - pnpm ags web [--port 24444] [--host 127.0.0.1] [--open]
+ *   - pnpm ags mcp [--data-root <path>]
  * 运行环境：Node.js 22+（由根 package.json 的 `ags` 脚本通过 tsx 启动）。
  */
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { startWeb } from "@ai-game-server/host-web-server";
+import { startMcpStdio, startWeb } from "@ai-game-server/host-web-server";
 
 /**
  * 从命令行参数中读取指定标志后的值（例如 `--port 24444`）。
@@ -71,7 +72,34 @@ async function main(): Promise<void> {
     return;
   }
 
-  console.error("用法：pnpm ags web [--port 24444] [--host 127.0.0.1] [--open]");
+  if (target === "mcp") {
+    const dataRoot = readArgValue(argv, "--data-root");
+    const running = await startMcpStdio({ dataRoot });
+
+    // stdio 模式下协议流量走 stdout，状态提示仅输出到 stderr，防止污染 JSON-RPC 帧。
+    console.error("[AI Game Server] MCP stdio 服务已就绪，等待 AI Agent 连接。");
+
+    let stopping = false;
+    const shutdown = () => {
+      if (stopping) return;
+      stopping = true;
+      void running
+        .stop()
+        .then(() => process.exit(0))
+        .catch((error: unknown) => {
+          console.error("[AI Game Server] 关闭 MCP 服务失败：", error);
+          process.exit(1);
+        });
+    };
+
+    process.once("SIGINT", shutdown);
+    process.once("SIGTERM", shutdown);
+    return;
+  }
+
+  console.error(
+    "用法：\n  pnpm ags web [--port 24444] [--host 127.0.0.1] [--open]\n  pnpm ags mcp [--data-root <path>]",
+  );
   process.exitCode = 1;
 }
 

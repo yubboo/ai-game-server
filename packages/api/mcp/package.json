@@ -1,0 +1,29 @@
+{
+  "name": "@ai-game-server/api-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    }
+  },
+  "dependencies": {
+    "@ai-game-server/core-control-store": "workspace:*",
+    "@ai-game-server/core-sandbox": "workspace:*",
+    "@ai-game-server/game-minecraft": "workspace:*",
+    "@ai-game-server/ops-log-analyzer": "workspace:*",
+    "@ai-game-server/ops-snapshot": "workspace:*",
+    "@ai-game-server/ops-watchdog": "workspace:*",
+    "@ai-game-server/runtime-java-manager": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.25.76"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.1.0"
+  }
+}

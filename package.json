@@ -1,6 +1,6 @@
 {
   "name": "ai-game-server",
-  "version": "0.1.0",
+  "version": "0.0.5",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -26,6 +26,6 @@
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4",
-    "zod": "^3.25.0"
+    "zod": "^3.25.76"
   }
 }

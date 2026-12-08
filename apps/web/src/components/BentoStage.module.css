@@ -1,4 +1,5 @@
 .stage {
+  container-type: inline-size;
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -251,7 +252,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
   gap: 16px;
 }
 
@@ -379,7 +380,9 @@
 .logLine {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  word-break: break-word;
 }
 
 .logTime {
@@ -534,7 +537,7 @@
 
 .tokenInput {
   flex: 1;
-  min-width: 240px;
+  min-width: min(100%, 200px);
   height: 36px;
   padding: 0 12px;
   border-radius: var(--cc-radius-sm);
@@ -544,9 +547,10 @@
   font-size: 12.5px;
 }
 
-@media (max-width: 960px) {
-  .stage {
-    padding: 20px 16px 32px;
+/* 基于中间主工作区实际宽度的容器查询：即使在桌面端打开双侧栏时也能精准自适应 */
+@container (max-width: 780px) {
+  .scrollBody {
+    padding: 16px 18px 28px;
   }
 
   .colPrimary,
@@ -555,6 +559,41 @@
   }
 
   .infoGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 520px) {
+  .workspaceBar {
+    padding: 8px 10px 4px;
+  }
+
+  .scrollBody {
+    padding: 14px 12px 24px;
+  }
+
+  .pageTitle {
+    font-size: 19px;
+  }
+
+  .infoGrid {
     grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .cardFooter {
+    flex-wrap: wrap;
+  }
+
+  .innerFull {
+    min-height: 360px;
+  }
+
+  .terminalWrap {
+    min-height: 280px;
+    padding: 12px;
   }
 }

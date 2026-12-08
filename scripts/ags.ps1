@@ -608,15 +608,16 @@ function Pull-FromGitHub {
     $remoteUrl = Get-EffectiveRemoteUrl
 
     Write-Section "1/3 获取远端状态"
-    Write-Host "  正在从 $remoteUrl 获取最新源码（origin/main）..." -ForegroundColor DarkGray
-    Invoke-Git -Arguments @("fetch", "origin", "main")
+    Write-Host "  正在从 $remoteUrl 强制刷新远端引用（origin/main）..." -ForegroundColor DarkGray
+    # 必须带显式 refspec，确保 git init 新建仓库或无 fetch 配置时也能真实刷新 refs/remotes/origin/main。
+    Invoke-Git -Arguments @("fetch", "--prune", "origin", "+refs/heads/main:refs/remotes/origin/main")
     if ($script:GitExitCode -ne 0) {
       Write-Host "  获取远程分支失败，退出码：$($script:GitExitCode)" -ForegroundColor Red
       Set-MenuFailure -ExitCode $script:GitExitCode
       return
     }
 
-    $remoteHead = (& git rev-parse --verify origin/main 2>$null | Out-String).Trim()
+    $remoteHead = (& git rev-parse --verify "refs/remotes/origin/main" 2>$null | Out-String).Trim()
     if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($remoteHead)) {
       Write-Host "  远程仓库尚未存在 main 分支，请先选 4 推送后再拉取。" -ForegroundColor Yellow
       return
@@ -640,7 +641,7 @@ function Pull-FromGitHub {
       }
       Write-Host "  远程已是最新提交，但本地存在未提交改动：" -ForegroundColor Yellow
       & git status --short
-      $discardChoice = Read-Host "输入 y 将本地改动还原为远程最新源码，直接回车保留本地改动"
+      $discardChoice = Read-Host "输入 y 将本地改动还原为远程最新源码（清理多余未跟踪源码），直接回车保留本地改动"
       if ($discardChoice.Trim().ToLowerInvariant() -ne "y") {
         Write-Host "  已保留本地未提交改动。" -ForegroundColor DarkGray
         return
@@ -648,12 +649,28 @@ function Pull-FromGitHub {
       Invoke-Git -Arguments @("reset", "--hard", "origin/main")
       if ($script:GitExitCode -ne 0) { Set-MenuFailure -ExitCode $script:GitExitCode; return }
       Invoke-Git -Arguments @("clean", "-fd")
+      & git branch --set-upstream-to=origin/main main 2>$null | Out-Null
       Write-Host "  ✔ 已将本地工作区同步为远程最新源码。" -ForegroundColor Green
       return
     }
 
     Write-Section "2/3 确认并合并远端更新"
     Write-Host "  即将拉取远程仓库最新源码：$remoteDesc" -ForegroundColor Yellow
+    if ($hasHead) {
+      $previewLines = @(& git diff --name-status "$beforeHead..origin/main" 2>$null | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+      if ($previewLines.Count -gt 0) {
+        $pAdd = 0; $pMod = 0; $pDel = 0
+        foreach ($pl in $previewLines) {
+          switch ([string]$pl.Substring(0, 1)) {
+            "A" { $pAdd++ }
+            "M" { $pMod++ }
+            "D" { $pDel++ }
+            default { $pMod++ }
+          }
+        }
+        Write-Host ("  预计变更 {0} 个文件：新增 {1} · 更新 {2} · 删除 {3}" -f $previewLines.Count, $pAdd, $pMod, $pDel) -ForegroundColor Cyan
+      }
+    }
     $confirmPull = Read-Host "是否确认拉取？[Y/n]（直接回车默认 y，输入 n 取消）"
     $normalizedConfirm = $confirmPull.Trim().ToLowerInvariant()
     if (-not ([string]::IsNullOrWhiteSpace($normalizedConfirm) -or $normalizedConfirm -eq "y" -or $normalizedConfirm -eq "yes")) {
@@ -663,18 +680,21 @@ function Pull-FromGitHub {
 
     $stashed = $false
     if (-not $hasHead) {
+      # 空历史目录对齐远端：强制检出 origin/main 并用 git clean -fd 清理远端已删除的旧源码（保留 .gitignore 中的 node_modules/.env/data）。
       Invoke-Git -Arguments @("checkout", "-f", "-B", "main", "origin/main")
       if ($script:GitExitCode -ne 0) {
         Write-Host "  切换并对齐 main 分支失败，退出码：$($script:GitExitCode)" -ForegroundColor Red
         Set-MenuFailure -ExitCode $script:GitExitCode
         return
       }
+      Invoke-Git -Arguments @("clean", "-fd")
+      & git branch --set-upstream-to=origin/main main 2>$null | Out-Null
     } else {
       if ($isDirty) {
         Write-Host "  检测到本地有未提交改动：" -ForegroundColor Yellow
         & git status --short
         Write-Host "    1. 暂存本地改动，拉取后再自动恢复（git stash + pull + pop）"
-        Write-Host "    2. 放弃本地未提交改动，直接同步为远程最新源码"
+        Write-Host "    2. 放弃本地未提交改动，完全同步为远程最新源码（自动删除远端已删旧源码，保留 node_modules/.env/data）"
         Write-Host "    q. 取消拉取"
         $dirtyChoice = Read-Host "请选择处理方式"
         switch ($dirtyChoice.Trim().ToLowerInvariant()) {
@@ -708,14 +728,16 @@ function Pull-FromGitHub {
         if ($script:GitExitCode -ne 0) { Set-MenuFailure -ExitCode $script:GitExitCode; return }
         Invoke-Git -Arguments @("merge", "--ff-only", "origin/main")
         if ($script:GitExitCode -ne 0) {
-          Write-Host "  无法直接快进合并（本地与 GitHub 历史存在分叉）：" -ForegroundColor Yellow
-          Write-Host "    1. 以 GitHub 远程最新源码为准对齐本地（git reset --hard origin/main）"
+          Write-Host "  无法直接快进合并（本地与 GitHub 历史存在分叉或存在冲突的未跟踪文件）：" -ForegroundColor Yellow
+          Write-Host "    1. 以 GitHub 远程最新源码为准对齐本地（reset --hard + clean -fd，自动删除旧源码，保留 node_modules/.env/data）"
           Write-Host "    2. 变基保留本地提交（git rebase origin/main）"
           Write-Host "    q. 取消"
           $divergeChoice = Read-Host "请选择合并策略"
           switch ($divergeChoice.Trim()) {
             "1" {
               Invoke-Git -Arguments @("reset", "--hard", "origin/main")
+              if ($script:GitExitCode -ne 0) { Set-MenuFailure -ExitCode $script:GitExitCode; return }
+              Invoke-Git -Arguments @("clean", "-fd")
               if ($script:GitExitCode -ne 0) { Set-MenuFailure -ExitCode $script:GitExitCode; return }
             }
             "2" {
@@ -735,6 +757,8 @@ function Pull-FromGitHub {
         }
       }
 
+      & git branch --set-upstream-to=origin/main main 2>$null | Out-Null
+
       if ($stashed) {
         Write-Host "  正在恢复暂存的本地改动..." -ForegroundColor Cyan
         Invoke-Git -Arguments @("stash", "pop")
@@ -750,6 +774,14 @@ function Pull-FromGitHub {
     Write-Host "  ✔ 拉取完成，当前版本：$latestLog" -ForegroundColor Green
 
     if ($hasHead -and $afterHead -and $beforeHead -ne $afterHead) {
+      $appliedStatus = @(& git diff --name-status $beforeHead $afterHead 2>$null | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+      if ($appliedStatus.Count -gt 0) {
+        Write-Host ("  本次已同步 {0} 个文件变更（最多显示 15 条）：" -f $appliedStatus.Count) -ForegroundColor DarkGray
+        $appliedStatus | Select-Object -First 15 | ForEach-Object { Write-Host "    $_" -ForegroundColor DarkGray }
+        if ($appliedStatus.Count -gt 15) {
+          Write-Host ("    …另有 {0} 项未展开" -f ($appliedStatus.Count - 15)) -ForegroundColor DarkGray
+        }
+      }
       $changedFiles = @(& git diff --name-only $beforeHead $afterHead 2>$null)
       if ($changedFiles -match "^(package\.json|pnpm-lock\.yaml)$") {
         Write-Host "  提示：检测到依赖清单有更新，建议运行菜单 1（安装依赖）。" -ForegroundColor Cyan

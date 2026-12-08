@@ -5,7 +5,12 @@
     { "path": "./packages/core/contracts" },
     { "path": "./packages/core/sandbox" },
     { "path": "./packages/core/control-store" },
+    { "path": "./packages/runtime/java-manager" },
+    { "path": "./packages/ops/snapshot" },
+    { "path": "./packages/ops/log-analyzer" },
+    { "path": "./packages/ops/watchdog" },
     { "path": "./packages/game/minecraft" },
+    { "path": "./packages/api/mcp" },
     { "path": "./packages/bundle/local-web" },
     { "path": "./packages/host/web-server" }
   ]

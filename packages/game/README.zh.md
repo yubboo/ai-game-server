@@ -1,5 +1,7 @@
-[English](README.md) | 中文
-
 # `packages/game`
 
-可插拔游戏模板包分组（Game Packs），为不同游戏提供官方核心版本查询、哈希校验下载与托管生命周期能力。
+游戏模板包（Game Pack）Cordis 插件分组，封装具体游戏的核心下载、配置文件读写、启动参数与崩溃诊断逻辑。
+
+## 包含的包
+
+- [`minecraft`](./minecraft/README.zh.md) — Minecraft Java（PaperMC）核心拉取、EULA 签署与保注释 `server.properties` 安全读写插件。

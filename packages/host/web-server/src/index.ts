@@ -12,8 +12,10 @@ import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { Context, type Fiber, type Plugin } from "@deepseek-ai/cordis";
+import "@ai-game-server/api-mcp";
 import localWebBundle from "@ai-game-server/bundle-local-web";
 import { handleControlApi } from "./api-router.js";
+import { handleOpsRoutes } from "./ops-routes.js";
 
 /**
  * Web 宿主启动配置项。
@@ -168,16 +170,35 @@ export async function startWeb(options: StartWebOptions = {}): Promise<RunningWe
   const apiToken = options.mcpToken?.trim() || process.env.AGS_API_TOKEN?.trim() || randomBytes(24).toString("hex");
   const startedAt = Date.now();
 
-  // 装配 Cordis 宿主上下文与 local-web Bundle。
+  // 装配 Cordis 宿主上下文与 local-web Bundle，并等待含多层依赖的 mcp 服务就绪。
   const ctx = new Context();
   const bundleFiber: Fiber = ctx.plugin(localWebBundle, { dataRoot });
   await bundleFiber;
+  await new Promise<void>((resolveReady, rejectReady) => {
+    const timer = setTimeout(() => rejectReady(new Error("等待 Cordis MCP 服务就绪超时。")), 3000);
+    ctx.inject(["mcp"], () => {
+      clearTimeout(timer);
+      resolveReady();
+    });
+  });
 
   // 创建核心 HTTP 请求分发器：/api/* 走后端接口，其余走统一 Web 面板静态托管。
   const server = http.createServer(async (req: IncomingMessage, res: ServerResponse) => {
     try {
       const reqUrl = new URL(req.url ?? "/", `http://${host}`);
       const pathname = reqUrl.pathname;
+
+      if (pathname === "/mcp") {
+        const mcp = ctx.get("mcp");
+        if (!mcp) {
+          sendJson(res, 503, { code: "SERVICE_UNAVAILABLE", message: "mcp 服务未就绪。" });
+          return;
+        }
+        const isLoopback = host === "127.0.0.1" || host === "localhost" || host === "::1";
+        const bearerToken = options.mcpToken?.trim() || (isLoopback ? undefined : apiToken);
+        await mcp.handleHttpRequest(req, res, { bearerToken });
+        return;
+      }
 
       if (pathname === "/api/health" && req.method === "GET") {
         sendJson(res, 200, {
@@ -186,13 +207,23 @@ export async function startWeb(options: StartWebOptions = {}): Promise<RunningWe
           uptimeSec: Math.floor((Date.now() - startedAt) / 1000),
           cordis: {
             sandboxReady: Boolean(ctx.get("sandbox")),
+            controlStoreReady: Boolean(ctx.get("controlStore")),
+            javaManagerReady: Boolean(ctx.get("javaManager")),
+            snapshotReady: Boolean(ctx.get("snapshot")),
+            logAnalyzerReady: Boolean(ctx.get("logAnalyzer")),
+            watchdogReady: Boolean(ctx.get("watchdog")),
+            minecraftReady: Boolean(ctx.get("minecraft")),
+            mcpReady: Boolean(ctx.get("mcp")),
           },
         });
         return;
       }
 
       if (pathname === "/api/system" && req.method === "GET") {
-        const addr = server.address();
+        const opsHandled = await handleOpsRoutes(ctx, req, res, reqUrl, dataRoot, sendJson);
+      if (opsHandled) return;
+
+      const addr = server.address();
         const activePort = typeof addr === "object" && addr ? addr.port : requestedPort;
         sendJson(res, 200, {
           platform: process.platform,
@@ -208,6 +239,9 @@ export async function startWeb(options: StartWebOptions = {}): Promise<RunningWe
         });
         return;
       }
+
+      const opsHandled = await handleOpsRoutes(ctx, req, res, reqUrl, dataRoot, sendJson);
+      if (opsHandled) return;
 
       const addr = server.address();
       const activePort = typeof addr === "object" && addr ? addr.port : requestedPort;
@@ -265,6 +299,38 @@ export async function startWeb(options: StartWebOptions = {}): Promise<RunningWe
   };
 
   return { url, host, port: actualPort, stop };
+}
+
+/**
+ * 启动纯 stdio 模式的原生 MCP Server（供 `pnpm ags mcp` 被外部 AI Agent 直接拉起）。
+ * 注意：stdio 模式下严禁向 stdout 打印非 JSON-RPC 杂讯，所有诊断信息仅写 stderr。
+ */
+export async function startMcpStdio(options: { dataRoot?: string } = {}): Promise<{
+  stop: () => Promise<void>;
+}> {
+  const dataRoot = path.resolve(options.dataRoot ?? path.join(process.cwd(), "data"));
+  const ctx = new Context();
+  const bundleFiber: Fiber = ctx.plugin(localWebBundle, { dataRoot });
+  await bundleFiber;
+
+  await new Promise<void>((resolveReady, rejectReady) => {
+    const timer = setTimeout(() => rejectReady(new Error("等待 Cordis MCP 服务就绪超时。")), 3000);
+    ctx.inject(["mcp"], () => {
+      clearTimeout(timer);
+      resolveReady();
+    });
+  });
+
+  const stdio = await ctx.mcp.startStdioServer();
+  let stopped = false;
+  return {
+    stop: async () => {
+      if (stopped) return;
+      stopped = true;
+      await stdio.close();
+      await bundleFiber.dispose();
+    },
+  };
 }
 
 /**

@@ -4,7 +4,28 @@
 - insert:
     - id: core-sandbox
       name: '@ai-game-server/core-sandbox'
+
     - id: core-control-store
       name: '@ai-game-server/core-control-store'
+
+    - id: runtime-java-manager
+      name: '@ai-game-server/runtime-java-manager'
+
+    - id: ops-snapshot
+      name: '@ai-game-server/ops-snapshot'
+      inject: [sandbox]
+
+    - id: ops-log-analyzer
+      name: '@ai-game-server/ops-log-analyzer'
+
+    - id: ops-watchdog
+      name: '@ai-game-server/ops-watchdog'
+      inject: [snapshot, logAnalyzer]
+
     - id: game-minecraft
       name: '@ai-game-server/game-minecraft'
+      inject: [sandbox, controlStore]
+
+    - id: api-mcp
+      name: '@ai-game-server/api-mcp'
+      inject: [sandbox, controlStore, javaManager, snapshot, logAnalyzer, watchdog, minecraft]
