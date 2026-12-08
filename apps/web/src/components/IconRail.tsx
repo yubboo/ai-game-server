@@ -11,6 +11,7 @@ import {
   ServerIcon,
   SettingsIcon,
   ShieldIcon,
+  SparklesIcon,
   TerminalIcon,
 } from "./Icons.tsx";
 import type { SettingsTab } from "./SettingsDialog.tsx";
@@ -94,6 +95,7 @@ export function IconRail({
       ...(pendingApprovalCount > 0 ? { badge: pendingApprovalCount } : {}),
     },
     { id: "mcp", title: "MCP 接入", icon: <PlugIcon size={17} /> },
+    { id: "assistant", title: "AI 运维助手", icon: <SparklesIcon size={17} /> },
   ];
 
   const openTab = (tab: SettingsTab) => {

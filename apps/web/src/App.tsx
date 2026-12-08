@@ -41,6 +41,7 @@ export function App() {
   const [createOpen, setCreateOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>("appearance");
+  const [aiConfigRevision, setAiConfigRevision] = useState(0);
 
   // 响应式断点状态：视口 <= 1024px 时左右栏切换为抽屉浮层，默认自动收起以免遮挡主内容。
   const [isCompactViewport, setIsCompactViewport] = useState(() =>
@@ -546,6 +547,11 @@ export function App() {
           onOpenCreate={() => setCreateOpen(true)}
           onTaskAction={(taskId, action) => void handleTaskAction(taskId, action)}
           onCopyText={(text, label) => void copyText(text, label)}
+          aiConfigRevision={aiConfigRevision}
+          onOpenModelSettings={() => {
+            setSettingsTab("models");
+            setSettingsOpen(true);
+          }}
         />
       </div>
 
@@ -625,6 +631,7 @@ export function App() {
         onSaveToken={handleSaveToken}
         onDisconnect={handleDisconnect}
         onCopyText={(text, label) => void copyText(text, label)}
+        onAiConfigUpdated={() => setAiConfigRevision((prev) => prev + 1)}
       />
 
       {(error || notice) && (

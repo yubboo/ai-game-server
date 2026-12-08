@@ -58,6 +58,21 @@ importers:
         specifier: ^6.3.5
         version: 6.4.6(@types/node@24.19.4)(tsx@4.23.15)
 
+  packages/api/ai-assistant:
+    dependencies:
+      '@ai-game-server/api-mcp':
+        specifier: workspace:*
+        version: link:../mcp
+      '@ai-game-server/core-sandbox':
+        specifier: workspace:*
+        version: link:../../core/sandbox
+      '@deepseek-ai/cordis':
+        specifier: ^4.1.0
+        version: 4.1.0
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
+
   packages/api/mcp:
     dependencies:
       '@ai-game-server/core-control-store':
@@ -93,6 +108,9 @@ importers:
 
   packages/bundle/local-web:
     dependencies:
+      '@ai-game-server/api-ai-assistant':
+        specifier: workspace:*
+        version: link:../../api/ai-assistant
       '@ai-game-server/api-mcp':
         specifier: workspace:*
         version: link:../../api/mcp
@@ -159,6 +177,9 @@ importers:
 
   packages/host/web-server:
     dependencies:
+      '@ai-game-server/api-ai-assistant':
+        specifier: workspace:*
+        version: link:../../api/ai-assistant
       '@ai-game-server/api-mcp':
         specifier: workspace:*
         version: link:../../api/mcp

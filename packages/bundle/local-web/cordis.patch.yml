@@ -29,3 +29,7 @@
     - id: api-mcp
       name: '@ai-game-server/api-mcp'
       inject: [sandbox, controlStore, javaManager, snapshot, logAnalyzer, watchdog, minecraft]
+
+    - id: api-ai-assistant
+      name: '@ai-game-server/api-ai-assistant'
+      inject: [sandbox, mcp]

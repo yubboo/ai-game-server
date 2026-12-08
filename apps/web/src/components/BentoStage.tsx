@@ -21,6 +21,7 @@ import {
   type McpSection,
   type RailView,
 } from "../types/control-center.ts";
+import { AiAssistantPanel } from "./AiAssistantPanel.tsx";
 import { PanelLeftIcon, PanelRightIcon, PlusIcon, RefreshIcon } from "./Icons.tsx";
 import { InstanceDetailPanel } from "./InstanceDetailPanel.tsx";
 import styles from "./BentoStage.module.css";
@@ -59,6 +60,8 @@ interface BentoStageProps {
   onOpenCreate: () => void;
   onTaskAction: (taskId: string, action: "approve" | "reject" | "cancel") => void;
   onCopyText: (text: string, label: string) => void;
+  aiConfigRevision: number;
+  onOpenModelSettings: () => void;
 }
 
 function formatInput(input: unknown): string {
@@ -118,6 +121,8 @@ export function BentoStage({
   onOpenCreate,
   onTaskAction,
   onCopyText,
+  aiConfigRevision,
+  onOpenModelSettings,
 }: BentoStageProps) {
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
 
@@ -152,7 +157,9 @@ export function BentoStage({
         ? `实时终端 / ${selectedInstanceId || "全部聚合流"}`
         : activeView === "approvals"
           ? `风控与审计 / ${APPROVALS_TITLES[approvalsSection]}`
-          : `接入与生态 / ${MCP_TITLES[mcpSection]}`;
+          : activeView === "assistant"
+            ? "AI 运维助手"
+            : `接入与生态 / ${MCP_TITLES[mcpSection]}`;
 
   const renderWorkspaceBar = () => (
     <header className={styles.workspaceBar}>
@@ -188,6 +195,25 @@ export function BentoStage({
       </div>
     </header>
   );
+
+  /* ========== 域 5：内置 AI 运维助手 ========== */
+  if (activeView === "assistant") {
+    return (
+      <main className={styles.stage}>
+        {renderWorkspaceBar()}
+        <div className={styles.scrollBody}>
+          <div key="assistant-stage" className={styles.inner} style={{ height: "100%" }}>
+            <AiAssistantPanel
+              selectedInstanceId={selectedInstanceId}
+              configRevision={aiConfigRevision}
+              onOpenModelSettings={onOpenModelSettings}
+              onRefreshDashboard={onRefresh}
+            />
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   /* ========== 域 1：实例管理（总览网格 / 单实例详情工作台） ========== */
   if (activeView === "overview") {

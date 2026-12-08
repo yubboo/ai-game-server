@@ -2,6 +2,18 @@
 
 本文件记录 AI Game Server 的版本发布历史（遵循百进位版本递增规则：`0.0.1` → … → `0.0.100` → `0.1.0`）。
 
+## [0.0.6] - 2026-12-08
+
+### Added
+- **api/ai-assistant（`@ai-game-server/api-ai-assistant`）**：落地内置 OpenAI 兼容 AI 运维助手 Cordis 插件（`ctx.aiAssistant`），支持 DeepSeek / OpenAI / 阿里云百炼 / 硅基流动 / 本地 Ollama / 自定义端点、本地 `data/ai-config.json` 脱敏持久化、连通性测试与多轮 Function Calling（全部工具调用复用 `ctx.mcp.callTool` 的 L0/L1/L2 护栏）。
+- **host/web-server**：新增 `/api/ai/config`（GET/PUT）、`/api/ai/test`（POST）、`/api/ai/chat`（POST）接口，并在 `/api/health` 中透出 `aiAssistantReady`。
+- **apps/web**：
+  - 在「设置中心（`SettingsDialog`）」新增独立的 **AI 模型配置** 标签页（`AiModelSettingsSection`），专职管理厂商预设、Base URL、Model、脱敏 API Key 与最大工具步数；
+  - 新增纯净对话式 **AI 运维助手** 主视图（`AiAssistantPanel`），采用底部一体式悬浮输入框，左下角模型胶囊直达设置中心，完整展示 AI 触发的 L0/L1/L2 工具调用轨迹。
+
+### Fixed
+- 修复 `SecondarySidebar` 默认最小宽度导致的窄侧栏右边缘裁切问题（`min-width: 0`）。
+
 ## [0.0.5] - 2026-12-08
 
 ### Added

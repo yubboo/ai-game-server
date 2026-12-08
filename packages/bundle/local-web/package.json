@@ -13,6 +13,7 @@
     }
   },
   "dependencies": {
+    "@ai-game-server/api-ai-assistant": "workspace:*",
     "@ai-game-server/api-mcp": "workspace:*",
     "@ai-game-server/core-control-store": "workspace:*",
     "@ai-game-server/core-sandbox": "workspace:*",

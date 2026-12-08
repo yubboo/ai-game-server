@@ -4,7 +4,7 @@ export type ThemeMode = "dark" | "system" | "light";
 
 export type ResolvedTheme = "dark" | "light";
 
-export type RailView = "overview" | "console" | "approvals" | "mcp";
+export type RailView = "overview" | "console" | "approvals" | "mcp" | "assistant";
 
 export type ApprovalsSection = "pending" | "tasks" | "audit";
 

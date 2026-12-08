@@ -2,11 +2,12 @@ import { useEffect } from "react";
 import type { FormEvent } from "react";
 import type { MinecraftCoreInfo, NodeRecord } from "@ai-game-server/core-contracts";
 import type { McpConfigReply, ThemeMode } from "../types/control-center.ts";
+import { AiModelSettingsSection } from "./AiModelSettingsSection.tsx";
 import { CloseIcon } from "./Icons.tsx";
 import { ThemeQuickSwitch } from "./ThemeQuickSwitch.tsx";
 import styles from "./SettingsDialog.module.css";
 
-export type SettingsTab = "appearance" | "defaults" | "nodes" | "mcp" | "security";
+export type SettingsTab = "appearance" | "models" | "defaults" | "nodes" | "mcp" | "security";
 
 interface SettingsDialogProps {
   open: boolean;
@@ -34,10 +35,12 @@ interface SettingsDialogProps {
   onSaveToken: (event: FormEvent) => void;
   onDisconnect: () => void;
   onCopyText: (text: string, label: string) => void;
+  onAiConfigUpdated?: () => void;
 }
 
 const TABS: Array<{ id: SettingsTab; label: string }> = [
   { id: "appearance", label: "外观与布局" },
+  { id: "models", label: "AI 模型配置" },
   { id: "defaults", label: "建服默认项" },
   { id: "nodes", label: "节点与工具" },
   { id: "mcp", label: "MCP 接入与令牌" },
@@ -70,6 +73,7 @@ export function SettingsDialog({
   onSaveToken,
   onDisconnect,
   onCopyText,
+  onAiConfigUpdated,
 }: SettingsDialogProps) {
   useEffect(() => {
     if (!open) return;
@@ -140,6 +144,8 @@ export function SettingsDialog({
                 </div>
               </>
             )}
+
+            {activeTab === "models" && <AiModelSettingsSection onConfigUpdated={onAiConfigUpdated} />}
 
             {activeTab === "defaults" && (
               <div className={styles.formGrid}>

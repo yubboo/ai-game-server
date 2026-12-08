@@ -8,6 +8,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import type { Context } from "@deepseek-ai/cordis";
+import "@ai-game-server/api-ai-assistant";
 import "@ai-game-server/api-mcp";
 import "@ai-game-server/core-sandbox";
 import "@ai-game-server/game-minecraft";
@@ -51,6 +52,47 @@ export async function handleOpsRoutes(
 ): Promise<boolean> {
   const method = req.method ?? "GET";
   const pathname = reqUrl.pathname;
+
+  // -1) 内置 AI 运维助手配置、连通性测试与多轮 Tool Calling 对话接口。
+  if (pathname === "/api/ai/config" && (method === "GET" || method === "PUT")) {
+    const aiAssistant = ctx.get("aiAssistant");
+    if (!aiAssistant) {
+      sendJson(res, 503, { code: "SERVICE_UNAVAILABLE", message: "aiAssistant 服务未就绪。" });
+      return true;
+    }
+    if (method === "GET") {
+      const config = await aiAssistant.getPublicConfig();
+      sendJson(res, 200, { config });
+      return true;
+    }
+    const body = await readJsonBody(req);
+    const config = await aiAssistant.updateConfig(body);
+    sendJson(res, 200, { config });
+    return true;
+  }
+
+  if (pathname === "/api/ai/test" && method === "POST") {
+    const aiAssistant = ctx.get("aiAssistant");
+    if (!aiAssistant) {
+      sendJson(res, 503, { code: "SERVICE_UNAVAILABLE", message: "aiAssistant 服务未就绪。" });
+      return true;
+    }
+    const result = await aiAssistant.testConnection();
+    sendJson(res, 200, result);
+    return true;
+  }
+
+  if (pathname === "/api/ai/chat" && method === "POST") {
+    const aiAssistant = ctx.get("aiAssistant");
+    if (!aiAssistant) {
+      sendJson(res, 503, { code: "SERVICE_UNAVAILABLE", message: "aiAssistant 服务未就绪。" });
+      return true;
+    }
+    const body = await readJsonBody(req);
+    const result = await aiAssistant.chat(body);
+    sendJson(res, 200, result);
+    return true;
+  }
 
   // 0) MCP 工具清单与审计日志查询（只读，供 Web 面板展示 AI 接入与护栏状态）。
   if (pathname === "/api/mcp/tools" && method === "GET") {

@@ -12,6 +12,7 @@ import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { Context, type Fiber, type Plugin } from "@deepseek-ai/cordis";
+import "@ai-game-server/api-ai-assistant";
 import "@ai-game-server/api-mcp";
 import localWebBundle from "@ai-game-server/bundle-local-web";
 import { handleControlApi } from "./api-router.js";
@@ -214,6 +215,7 @@ export async function startWeb(options: StartWebOptions = {}): Promise<RunningWe
             watchdogReady: Boolean(ctx.get("watchdog")),
             minecraftReady: Boolean(ctx.get("minecraft")),
             mcpReady: Boolean(ctx.get("mcp")),
+            aiAssistantReady: Boolean(ctx.get("aiAssistant")),
           },
         });
         return;

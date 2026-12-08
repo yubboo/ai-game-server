@@ -7,6 +7,7 @@
 
 import path from "node:path";
 import { type Context, type Plugin } from "@deepseek-ai/cordis";
+import aiAssistantPlugin from "@ai-game-server/api-ai-assistant";
 import mcpPlugin from "@ai-game-server/api-mcp";
 import controlStorePlugin from "@ai-game-server/core-control-store";
 import sandboxPlugin from "@ai-game-server/core-sandbox";
@@ -43,6 +44,7 @@ const localWebBundle: Plugin.Object<LocalWebBundleConfig> = {
       instancesRoot: path.join(config.dataRoot, "instances"),
     });
     ctx.plugin(mcpPlugin, { dataRoot: config.dataRoot });
+    ctx.plugin(aiAssistantPlugin, { dataRoot: config.dataRoot });
   },
 };
 

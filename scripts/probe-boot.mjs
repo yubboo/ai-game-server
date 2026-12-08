@@ -21,6 +21,7 @@ const EXPECTED_SERVICES = [
   "watchdog",
   "minecraft",
   "mcp",
+  "aiAssistant",
 ];
 
 /**

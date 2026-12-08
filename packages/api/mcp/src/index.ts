@@ -86,6 +86,11 @@ export class McpService extends Service {
     }));
   }
 
+  /** 返回完整工具定义列表（供内置 AI 助手转换为 Function Calling Schema）。 */
+  getToolDefinitions(): GuardedToolDefinition[] {
+    return [...this.tools.values()];
+  }
+
   /** 读取最近的 MCP 调用审计日志。 */
   getAuditLogs(): McpAuditEntry[] {
     return [...this.auditLogs];

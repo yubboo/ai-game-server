@@ -16,6 +16,7 @@
     { "path": "../../ops/watchdog" },
     { "path": "../../game/minecraft" },
     { "path": "../../api/mcp" },
+    { "path": "../../api/ai-assistant" },
     { "path": "../../bundle/local-web" }
   ]
 }

@@ -35,6 +35,7 @@ const DOMAIN_TITLES: Record<RailView, string> = {
   console: "终端通道",
   approvals: "风控与审计",
   mcp: "接入与生态",
+  assistant: "AI 运维助手",
 };
 
 export function SecondarySidebar({
@@ -250,6 +251,45 @@ export function SecondarySidebar({
               <span className={styles.itemName}>核心支持矩阵</span>
               <span className={`${styles.itemMeta} mono`}>{coresCount}</span>
             </button>
+          </>
+        )}
+
+        {activeView === "assistant" && (
+          <>
+            <div className={styles.groupLabel}>聚焦实例上下文</div>
+            <button
+              type="button"
+              className={`${styles.item} ${!selectedInstanceId ? styles.itemActive : ""}`}
+              onClick={() => onSelectInstance("")}
+            >
+              <span className={styles.itemName}>全部实例（全局）</span>
+              <span className={`${styles.itemMeta} mono`}>{instances.length}</span>
+            </button>
+            {instances.map((inst) => (
+              <button
+                key={inst.instanceId}
+                type="button"
+                className={`${styles.item} ${selectedInstanceId === inst.instanceId ? styles.itemActive : ""}`}
+                onClick={() => onSelectInstance(inst.instanceId)}
+              >
+                <span className={`${styles.itemName} mono`}>{inst.instanceId}</span>
+                <span className={`${styles.itemMeta} mono`}>{inst.core}</span>
+              </button>
+            ))}
+
+            <div className={styles.groupLabel}>内置护栏策略</div>
+            <div className={styles.item} style={{ cursor: "default" }}>
+              <span className={styles.itemName}>L0 只读诊断</span>
+              <span className={`${styles.itemMeta} mono`}>自动放行</span>
+            </div>
+            <div className={styles.item} style={{ cursor: "default" }}>
+              <span className={styles.itemName}>L1 配置变更</span>
+              <span className={`${styles.itemMeta} mono`}>前快照+审计</span>
+            </div>
+            <div className={styles.item} style={{ cursor: "default" }}>
+              <span className={styles.itemName}>L2 删除操作</span>
+              <span className={`${styles.itemMeta} mono`}>硬拦截</span>
+            </div>
           </>
         )}
       </div>
